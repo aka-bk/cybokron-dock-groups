@@ -26,6 +26,17 @@ enum ItemPicker {
         present(panel, attachedTo: window) { completion($0) }
     }
 
+    /// Shows an open panel for a picture and calls `completion` with its location, or `nil` when
+    /// the user cancels.
+    static func chooseImage(attachedTo window: NSWindow?, completion: @escaping (URL?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.prompt = L10n.GroupWindow.chooseImagePrompt
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [.image, .pdf]
+        present(panel, attachedTo: window) { completion($0.first) }
+    }
+
     /// Asks where the missing file or folder `item` is now: an open panel for its kind (files, or
     /// folders), starting in the folder it was in (the panel, not the app, looks whether that's
     /// still there). Calls `completion` with the chosen location, or `nil` when the user cancels.

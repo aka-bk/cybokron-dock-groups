@@ -6,6 +6,8 @@ public enum TileKind: String, Codable, CaseIterable, Sendable {
     case emoji
     /// A grid of the member apps' icons.
     case grid
+    /// A picture the user chose (`TileAppearance.imageData`).
+    case image
 }
 
 /// How the tile background is painted.
@@ -20,21 +22,26 @@ public struct TileAppearance: Hashable, Sendable {
     public var kind: TileKind
     public var backgroundStyle: TileBackgroundStyle
     public var backgroundColor: TileColor
+    /// The picture of an `.image` tile as PNG data (`TileImageImport`); kept in the group so
+    /// backups, templates and standalone agents carry it.
+    public var imageData: Data?
 
     public init(
         kind: TileKind = .emoji,
         backgroundStyle: TileBackgroundStyle = .solid,
-        backgroundColor: TileColor = .defaultTileBackground
+        backgroundColor: TileColor = .defaultTileBackground,
+        imageData: Data? = nil
     ) {
         self.kind = kind
         self.backgroundStyle = backgroundStyle
         self.backgroundColor = backgroundColor
+        self.imageData = imageData
     }
 }
 
 extension TileAppearance: Codable {
     private enum CodingKeys: String, CodingKey {
-        case kind, backgroundStyle, backgroundColor
+        case kind, backgroundStyle, backgroundColor, imageData
     }
 
     public init(from decoder: Decoder) throws {
@@ -45,5 +52,6 @@ extension TileAppearance: Codable {
             ?? defaults.backgroundStyle
         backgroundColor = container.decodeLeniently(TileColor.self, forKey: .backgroundColor)
             ?? defaults.backgroundColor
+        imageData = try? container.decodeIfPresent(Data.self, forKey: .imageData)
     }
 }

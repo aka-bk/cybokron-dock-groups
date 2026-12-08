@@ -8,6 +8,8 @@ public struct TileRenderKey: Hashable, Sendable {
     public let backgroundStyle: TileBackgroundStyle
     public let backgroundColor: TileColor
     public let emoji: String
+    /// The picture of an image tile; `nil` for other kinds.
+    public let imageData: Data?
     /// The apps whose icons a grid tile shows (normalized bundle identifiers, display order);
     /// empty for emoji tiles, whose look doesn't depend on the apps.
     public let iconBundleIdentifiers: [String]
@@ -21,6 +23,7 @@ public struct TileRenderKey: Hashable, Sendable {
         backgroundStyle = group.tile.backgroundStyle
         backgroundColor = group.tile.backgroundColor
         emoji = group.emoji
+        imageData = group.tile.kind == .image ? group.tile.imageData : nil
         iconBundleIdentifiers = group.tile.kind == .grid
             ? group.apps.prefix(TileGridGeometry.maximumIconCount).map(\.normalizedBundleIdentifier)
             : []
@@ -33,7 +36,7 @@ public struct TileRenderKey: Hashable, Sendable {
     public var showsIcons: Bool { kind == .grid && !iconBundleIdentifiers.isEmpty }
 }
 
-/// Draws group tiles: the emoji, or a 2×2 / 3×3 grid of app icons, on a rounded square painted
+/// Draws group tiles: the emoji, a picture, or a 2×2 / 3×3 grid of app icons, on a rounded square painted
 /// with the tile's color and background style.
 public enum TileRenderer {
     /// Transparent margin around the rounded square, as a fraction of the image side.
@@ -42,7 +45,6 @@ public enum TileRenderer {
     static let cornerFraction: CGFloat = 0.235
     /// Emoji size, as a fraction of the rounded square's side.
     static let emojiFraction: CGFloat = 0.6
-
     /// The rounded square inside an image of side `pointSize`.
     public static func shapeRect(pointSize: CGFloat) -> CGRect {
         CGRect(x: 0, y: 0, width: pointSize, height: pointSize)
@@ -79,6 +81,8 @@ public enum TileRenderer {
         drawBackground(style: key.backgroundStyle, color: key.backgroundColor, in: shape, context: context)
         if key.showsIcons, !icons.isEmpty {
             drawIcons(icons, in: shape)
+        } else if let picture = key.imageData.flatMap(NSImage.init(data:)) {
+            drawImage(picture, in: shape, context: context)
         } else {
             drawEmoji(key.emoji, in: shape, context: context)
         }
@@ -154,6 +158,17 @@ public enum TileRenderer {
         for (icon, frame) in zip(icons, frames) {
             icon.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1)
         }
+    }
+
+    private static func drawImage(_ picture: NSImage, in shape: CGRect, context: CGContext) {
+        guard picture.size.width > 0, picture.size.height > 0 else { return }
+        let radius = shape.width * cornerFraction
+        context.addPath(CGPath(roundedRect: shape, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        context.clip()
+        let scale = shape.width / max(picture.size.width, picture.size.height)
+        let size = CGSize(width: picture.size.width * scale, height: picture.size.height * scale)
+        let frame = CGRect(x: shape.midX - size.width / 2, y: shape.midY - size.height / 2, width: size.width, height: size.height)
+        picture.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1)
     }
 
     private static func drawEmoji(_ emoji: String, in shape: CGRect, context: CGContext) {

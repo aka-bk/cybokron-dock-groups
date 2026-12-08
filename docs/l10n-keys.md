@@ -15,7 +15,7 @@ app shows the English text instead) and its key prefixes listed in
 - `core.invocation.*.phrase` are Siri phrases: translate them exactly as the App Shortcuts phrases
   of the same language (App Intents localization), or Siri won't recognize what Settings shows.
 
-1233 keys.
+1236 keys.
 
 ## Shared: buttons, menu items and phrases used in several places
 
@@ -194,6 +194,14 @@ app shows the English text instead) and its key prefixes listed in
 | `groupWindow.popup.hide` | Hide |
 | `groupWindow.popup.position` | Position |
 | `groupWindow.popup.footer` | “%@” follows the app-wide popup settings. |
+
+## Group window → image tile (English only for now)
+
+| Key | English |
+| --- | --- |
+| `groupWindow.tile.image.kind` | Image |
+| `groupWindow.tile.image.choose` | Choose Image… |
+| `groupWindow.tile.image.prompt` | Choose |
 
 ## Picker choices
 

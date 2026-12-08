@@ -357,8 +357,12 @@ struct GroupDetailView: View {
             Picker(L10n.GroupWindow.shows, selection: binding(\.tile.kind)) {
                 Text(L10n.GroupWindow.emoji).tag(TileKind.emoji)
                 Text(L10n.GroupWindow.appIconGrid).tag(TileKind.grid)
+                Text(L10n.GroupWindow.imageKind).tag(TileKind.image)
             }
             .pickerStyle(.segmented)
+            if group.tile.kind == .image {
+                Button(L10n.GroupWindow.chooseImage, action: chooseTileImage)
+            }
             Picker(L10n.GroupWindow.background, selection: binding(\.tile.backgroundStyle)) {
                 ForEach(TileBackgroundStyle.allCases, id: \.self) { style in
                     Text(style.title).tag(style)
@@ -444,6 +448,17 @@ struct GroupDetailView: View {
             Text(L10n.GroupWindow.popupFooter(defaultOption: L10n.Common.defaultOption))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private func chooseTileImage() {
+        let id = group.id
+        ItemPicker.chooseImage(attachedTo: parentWindow) { url in
+            guard let url, let data = TileImageImport.pngData(from: url) else { return }
+            store.updateGroup(id) {
+                $0.tile.kind = .image
+                $0.tile.imageData = data
+            }
         }
     }
 

@@ -151,6 +151,9 @@
 "groupWindow.tile.preview" = "Preview";
 "groupWindow.tile.shows" = "Shows";
 "groupWindow.tile.kind.grid" = "App Icon Grid";
+"groupWindow.tile.image.kind" = "Image";
+"groupWindow.tile.image.choose" = "Choose Image…";
+"groupWindow.tile.image.prompt" = "Choose";
 "groupWindow.tile.background" = "Background";
 "groupWindow.tile.backgroundColor" = "Background Color";
 "groupWindow.tile.pinned" = "Keep the tile pinned in the Dock";

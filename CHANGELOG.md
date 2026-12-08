@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Image tiles.** A group's Dock tile can show a picture instead of an emoji or app icons: in the group's Dock Tile settings pick **Image** and choose a file (PNG, JPEG, HEIC, PDF, SVG…). It's shrunk to 512 pixels and stored with the group, so backups, templates and a standalone Dock icon carry it, and it sits on the tile's background like an emoji does.
+
 ## [0.24.0] - 2026-12-03
 
 ### Added

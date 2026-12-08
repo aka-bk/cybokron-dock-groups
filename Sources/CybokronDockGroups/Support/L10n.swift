@@ -348,6 +348,9 @@ enum L10n {
         static var preview: String { tr("groupWindow.tile.preview", "Preview") }
         static var shows: String { tr("groupWindow.tile.shows", "Shows") }
         static var appIconGrid: String { tr("groupWindow.tile.kind.grid", "App Icon Grid") }
+        static var imageKind: String { tr("groupWindow.tile.image.kind", "Image") }
+        static var chooseImage: String { tr("groupWindow.tile.image.choose", "Choose Image…") }
+        static var chooseImagePrompt: String { tr("groupWindow.tile.image.prompt", "Choose") }
         static var background: String { tr("groupWindow.tile.background", "Background") }
         static var backgroundColor: String { tr("groupWindow.tile.backgroundColor", "Background Color") }
         static var keepPinned: String { tr("groupWindow.tile.pinned", "Keep the tile pinned in the Dock") }

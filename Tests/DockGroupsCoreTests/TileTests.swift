@@ -95,6 +95,43 @@ struct TileRendererTests {
         #expect(bitmap.pixel(x: Int(firstFrame.midX), y: 100 - Int(firstFrame.midY)).isClose(to: green))
     }
 
+    @Test func imageTileDrawsThePictureAndFallsBackToTheEmojiWithoutOne() throws {
+        let green = TileColor(red: 0x10, green: 0xC0, blue: 0x40)
+        let tiff = try #require(NSImage.filled(green).tiffRepresentation)
+        let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+        let withPicture = DockGroup(name: "Pic", tile: TileAppearance(kind: .image, backgroundColor: red, imageData: png))
+        let rendered = try #require(TileRenderer.render(TileRenderKey(group: withPicture, pointSize: 64, scale: 1), icons: []))
+        let bitmap = try Bitmap(rendered)
+        #expect(bitmap.pixel(x: 32, y: 32).isClose(to: green))
+        #expect(bitmap.pixel(x: 8, y: 32).isClose(to: green))
+        #expect(bitmap.pixel(x: 0, y: 0).alpha == 0)
+
+        let without = DockGroup(name: "None", emoji: "🟩", tile: TileAppearance(kind: .image, backgroundColor: red))
+        let fallbackImage = try #require(TileRenderer.render(TileRenderKey(group: without, pointSize: 64, scale: 1), icons: []))
+        let fallback = try Bitmap(fallbackImage)
+        #expect(!fallback.pixel(x: 32, y: 32).isClose(to: green))
+        #expect(TileRenderKey(group: withPicture, pointSize: 64, scale: 1) != TileRenderKey(group: without, pointSize: 64, scale: 1))
+    }
+
+    @Test func importedPicturesAreFittedAndKeptWithTheGroup() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2000, pixelsHigh: 1000, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        let file = directory.appending(path: "wide.png")
+        let sourcePNG = try #require(source?.representation(using: .png, properties: [:]))
+        try sourcePNG.write(to: file)
+
+        let data = try #require(TileImageImport.pngData(from: file))
+        let stored = try #require(NSBitmapImageRep(data: data))
+        #expect(stored.pixelsWide == 512 && stored.pixelsHigh == 256)
+        #expect(TileImageImport.pngData(from: directory.appending(path: "missing.png")) == nil)
+
+        let group = DockGroup(name: "Pic", tile: TileAppearance(kind: .image, imageData: data))
+        let decoded = try JSONDecoder().decode(DockGroup.self, from: JSONEncoder().encode(group))
+        #expect(decoded.tile.kind == .image && decoded.tile.imageData == data)
+    }
+
     @Test func gridTileOfAnEmptyGroupShowsTheEmoji() {
         let group = DockGroup(name: "Empty", emoji: "🎧", tile: TileAppearance(kind: .grid))
         let key = TileRenderKey(group: group, pointSize: 32, scale: 1)
